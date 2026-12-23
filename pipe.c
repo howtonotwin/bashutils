@@ -1,12 +1,24 @@
 // Copyright 2026 Rasheeq Azad <rasheeqazad@howtonotwin.net>
 // SPDX-LicenseIdentifier: GPL-3.0-or-later
 #include <errno.h>
+#include <string.h>
 #include <unistd.h>
 
 #include <bash/builtins.h>
 #include <bash/shell.h>
 #include <bash/builtins/common.h>
 
+static char *fdtostr(
+  char out[restrict static INT_BITS_STRLEN_BOUND(INT_WIDTH - 1)]
+, int  in) {
+  char   *rout  = out + INT_BITS_STRLEN_BOUND(INT_WIDTH - 1);
+  size_t digits = 0;
+  do {
+    *--rout = '0' + in % 10;
+    digits++;
+  } while(in /= 10);
+  return memmove(out, rout, digits) + digits;
+}
 static int pipe_builtin(WORD_LIST *list) {
   if(list) goto usage;
 
@@ -16,8 +28,19 @@ static int pipe_builtin(WORD_LIST *list) {
     return EXECUTION_FAILURE;
   }
 
-  printf("%d %d\n", ends[0], ends[1]);
-  return sh_chkwrite(EXECUTION_SUCCESS);
+  char buf[2 * INT_BITS_STRLEN_BOUND(INT_WIDTH - 1) + 2], *out = buf;
+  out = fdtostr(out, ends[0]);
+  *out++ = ' ';
+  out = fdtostr(out, ends[1]);
+  *out++ = 0;
+  SHELL_VAR *reply = builtin_bind_variable("REPLY", buf, 0);
+  if(!reply || readonly_p(reply) || noassign_p(reply)) {
+    builtin_error("cannot set REPLY");
+    close(ends[1]);
+    close(ends[0]);
+    return EXECUTION_FAILURE;
+  }
+  return EXECUTION_SUCCESS;
 
 usage:
   builtin_usage();
@@ -27,18 +50,14 @@ usage:
 static char const *const pipe_doc[] = {
   "Create a pipe, just like pipe(2).",
   "",
-  "Create a pipe, as by pipe(2), and print out one file descriptor each",
-  "(as decimal strings) for the read and write ends, in that order. The",
-  "new file descriptors are opened only in the shell process that calls",
-  "pipe, so it is very likely not useful to use this command in a",
-  "subshell command subsitution:",
+  "Create a pipe, as by pipe(2), and set the shell variable REPLY to a pair",
+  "of file descriptors, first a file descriptor for reading from the pipe",
+  "and then a file descriptor for writing. (The file descriptors are",
+  "formatted into REPLY as decimal strings separated by a space.)",
   "",
-  "\tpipe=($(pipe))          # pipe[@] are only open in the subshell",
-  "\techo words >&${pipe[1]} # will fail",
+  "It may be convenient to use this command in a ${|;} substitution:",
   "",
-  "You will probably want a braced substitution:",
-  "",
-  "\tpipe=(${ pipe; })",
+  "\tpipe=(${|pipe;})",
   "\techo words >&${pipe[1]}",
   "\texec {pipe[1]}>&-",
   "\tcat <&${pipe[0]}        # output: words",
