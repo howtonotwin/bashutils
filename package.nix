@@ -19,7 +19,7 @@ stdenv.mkDerivation (finalAttrs: {
   separateDebugInfo      = true;
   configurePhase         = ''
     runHook preConfigure
-    makeFlagsArray+=("PREFIX = ''${out@Q}")
+    makeFlags+=("PREFIX = ''${out@Q}")
     runHook postConfigure
   '';
 
