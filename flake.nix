@@ -12,9 +12,7 @@
         systems);
   in {
     overlays.default = final: prev: {
-      bashutils = final.callPackage ./package.nix {
-        stdenv = final.gcc16Stdenv;
-      };
+      bashutils = final.callPackage ./package.nix { };
     };
     lib.writeShellApplication = import ./writeShellApplication.nix;
   } // forSystems lib.platforms.linux (system: self: let
