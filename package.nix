@@ -9,8 +9,8 @@ stdenv.mkDerivation (finalAttrs: {
     fileset = lib.fileset.difference
       (lib.fileset.gitTracked ./.)
       (lib.fileset.unions [
-        ./.gitignore ./README.md
-        ./package.nix ./writeShellApplication.nix ./flake.nix ./flake.lock
+        ./.gitignore ./README.md ./flake.lock
+        (lib.fileset.fileFilter (file: file.hasExt "nix") ./.)
       ]);
   };
   nativeBuildInputs      = [ pkg-config ];
