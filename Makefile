@@ -9,9 +9,9 @@ override CPPFLAGS.deps =
 override LDFLAGS.deps  =
 override LIBS.deps     =
 define DRIVE.c
-$(CC) $(CFLAGS.deps) -std=c2y $(CFLAGS) \$ 
-	  $(CPPFLAGS.deps) -Iinclude -D_GNU_SOURCE $(CPPFLAGS) \$ 
-	  $(TARGET_ARCH)
+$(CC) $(CFLAGS.deps) -std=c2y -g3 -O2 -Wall $(CFLAGS) \$ 
+	  $(CPPFLAGS.deps) -Iinclude -DNDEBUG -D_GNU_SOURCE $(CPPFLAGS) \$ 
+	 
 endef
 COMPILE.c = $(DRIVE.c) -c
 LINK.c    = $(DRIVE.c) $(LDFLAGS.deps) $(LDFLAGS)
@@ -32,9 +32,9 @@ install: all
 	PKG_CONFIG=$(PKG_CONFIG) ./$<
 include $(ALL_DEPS:=.make)
 
-plugins/%: %.o
+plugins/%: %.c
 	@mkdir -p $(@D)
-	$(LINK.c) $+ $(LIBS.deps) $(LDLIBS) -o $@
+	exec $(LINK.c) $(filter %.c %.o,$+) $(LIBS.deps) $(LDLIBS) -o $@
 plugins/scriptlocal: unused.o
 $(addprefix plugins/,$(ALL_PLUGINS)): CFLAGS.deps   += $(CFLAGS.bash)
 $(addprefix plugins/,$(ALL_PLUGINS)): CPPFLAGS.deps += $(CPPFLAGS.bash)
@@ -51,21 +51,15 @@ plugins/capset:                       LIBS.deps     += $(LIBS.libcap)
 bash_headers := $(patsubst ./%,%,$(patsubst $(includedir.bash)/bash/%,%,$\
   $(foreach sub,. builtins include,$\
     $(wildcard $(includedir.bash)/bash/$(sub)/*.h))))
+bash-headers.sed:
+	$(file  >$@, /^#include/{)
+	$(foreach header,$(bash_headers), \
+	  $(file >>$@,  s|["<]$(notdir $(header))[">]|<bash/$(header)>|))
+	$(file >>$@,})
+include/bash/%.h: bash-headers.sed
+	$(if $(wildcard $(@D)),,@mkdir -pv $(@D))
+	exec sed -f bash-headers.sed <$(includedir.bash)/bash/$*.h >$@
+  $(patsubst %.c,plugins/%,$(wildcard *.c)) \
   $(patsubst %.c,%.o,$(wildcard *.c)) \
 : $(addprefix include/bash/,$(bash_headers)) $(wildcard *.h)
-
-include/bash:
-	mkdir -p include
-	rm -rf include/bash
-	cp -r --no-preserve=all $(includedir.bash)/bash include
-	touch include/bash
-bash-headers.sed:
-	echo '/^#include/{' >$@
-	  for header in $(bash_headers) \
-	; do printf '  s|["<]%s[">]|<bash/%s>|\n' "$$(basename -- "$$header")" "$$header" >>$@ \
-	; done
-	echo '}' >>$@
-$(addprefix include/bash/,$(bash_headers)) &: include/bash bash-headers.sed
-	find include/bash -name '*.h' -exec sed -f bash-headers.sed -i \{} +
-	find include/bash -name '*.h' -exec touch -h -- \{} +
 .INTERMEDIATE: bash-headers.sed
