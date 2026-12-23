@@ -126,7 +126,7 @@ getopts:
   if(noctty)    flags |= O_NOCTTY;
 
 #pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wmaybe-uninitialized" // ???
+#pragma GCC diagnostic ignored "-Wmaybe-uninitialized" // spurious, on `mode`
   int fd =
       creat || tmpfile
     ? openat(dirfd, filepath, flags, mode)
@@ -137,14 +137,19 @@ getopts:
     builtin_error("%s", strerror(errno));
     return error == expected_usage_error ? EX_USAGE : EXECUTION_FAILURE;
   }
-
   if(expected_usage_error) {
     builtin_error(
       "bug?: expected at least %s, but got no error at all"
     , strerrorname_np(expected_usage_error));
   }
-  printf("%d\n", fd);
-  return sh_chkwrite(EXECUTION_SUCCESS);
+
+  SHELL_VAR *reply = builtin_bind_var_to_int("REPLY", fd, 0);
+  if(!reply || readonly_p(reply) || noassign_p(reply)) {
+    builtin_error("cannot set REPLY");
+    close(fd);
+    return EXECUTION_FAILURE;
+  }
+  return EXECUTION_SUCCESS;
 
 usage:
   builtin_usage();
@@ -154,16 +159,17 @@ usage:
 static char const *const open_doc[] = {
   "Open (and perhaps create) a file, like open(2)/openat(2).",
   "",
-  "Open a file, and print out (as a decimal string) a new file descriptor",
-  "that the shell process can use to access and refer to the file. In the",
-  "base mode of operation (without -t and without -L), the file is found",
+  "Open a file and set the shell variable REPLY to a new file descriptor",
+  "that the shell process can use to access and refer to the file. (The",
+  "file descriptor is stored as a string in decimal notation.) In the base",
+  "mode of operation (without -t and without -L), the file is found",
   "according to the path FILEPATH and the file descriptor FD (which, if",
-  "specified, is expected to be a decimal string). If FILEPATH is relative",
-  "and FD has not been specified, FILEPATH is resolved starting from the",
-  "current directory. If FD has been specified (with -u), it must refer to",
-  "a directory, and FILEPATH is interpreted starting from that directory.",
-  "If FILEPATH is not specified, it defaults to . (dot, the name under",
-  "which each directory contains an entry to itself). If FILEPATH is",
+  "specified, is also expected to be a decimal string). If FILEPATH is",
+  "relative and FD has not been specified, FILEPATH is resolved starting",
+  "from the current directory. If FD is specified (with -u), it must refer",
+  "to a directory, and FILEPATH is interpreted starting from that",
+  "directory. If FILEPATH is not specified, it defaults to . (dot, the name",
+  "under which each directory contains an entry to itself). If FILEPATH is",
   "absolute, it is looked up relative to the current root directory and FD",
   "is ignored.",
   "",
@@ -232,15 +238,9 @@ static char const *const open_doc[] = {
   "block device, -e is meaningful without -c or -t and causes the operation",
   "to fail if the block device is in use by the system (e.g. mounted).",
   "",
-  "It is very likely not useful to use this command in a subshell command",
-  "substitution:",
+  "It may be convenient to use this command in a ${|;} substitution:",
   "",
-  "\ttmp=$(open -rwt 444)  # tmp is only open in the subshell",
-  "\techo words >&$tmp     # will fail",
-  "",
-  "You will probably want a braced substitution:",
-  "",
-  "\ttmp=${ open -rwt 444; }",
+  "\ttmp=${|open -rwt 444;}",
   "\techo words >&$tmp",
   "\tseek $tmp",
   "\tcat <&$tmp               # output: words",

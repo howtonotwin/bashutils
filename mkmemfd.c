@@ -21,8 +21,13 @@ static int mkmemfd_builtin(WORD_LIST *list) {
     return EXECUTION_FAILURE;
   }
 
-  printf("%d\n", memfd);
-  return sh_chkwrite(EXECUTION_SUCCESS);
+  SHELL_VAR *reply = builtin_bind_var_to_int("REPLY", memfd, 0);
+  if(!reply || readonly_p(reply) || noassign_p(reply)) {
+    builtin_error("cannot set REPLY");
+    close(memfd);
+    return EXECUTION_FAILURE;
+  }
+  return EXECUTION_SUCCESS;
 
 usage:
   builtin_usage();
@@ -30,33 +35,29 @@ usage:
 }
 
 static char const *const mkmemfd_doc[] = {
-  "Create a file not on any filesystem, just like memfd_create(2).",
+  "Create an anonymous in-memory file, just like memfd_create(2).",
   "",
   "Create an ephemeral file that does not belong to any filesystem in",
-  "particular, existing only in memory (or swap), as by memfd_create(2).",
-  "On success, this command exits with status 0 and prints out (as a",
-  "decimal string) the number of a newly opened file descriptor",
-  "referring to the new file. On failure, the exit status is nonzero and",
-  "an error message is sent to stderr.",
+  "particular, existing only in memory (or swap), as by memfd_create(2). On",
+  "success, this command exits with status 0 and sets the shell variable",
+  "REPLY to a file descriptor referring to the new file. (The file",
+  "descriptor is formatted as a decimal string.) On failure, the exit",
+  "status is nonzero and an error message is sent to stderr.",
   "",
   "The returned file descriptor is opened O_RDWR, and is the only way to",
-  "refer to the new file. Like any other file that is no longer linked",
-  "into a filesystem, the file will be deleted once all open file",
-  "descriptions referring to it are closed. Thus, it is very likely not",
-  "useful to use this command in a subshell command substitution:",
+  "refer to the new file. Like any other file that is not linked into a",
+  "directory, the file will be deleted once all open file descriptions",
+  "referring to it are closed.",
   "",
-  "\tmemfd=$(mkmemfd name) # memfd is only open in the subshell",
-  "\techo words >&$memfd   # will fail",
+  "It may be convenient to use this command in a ${|;} substitution:",
   "",
-  "You will probably want a braced substitution:",
-  "",
-  "\tmemfd=${ mkmemfd name; }",
+  "\tmemfd=${|mkmemfd name;}",
   "\techo words >&$memfd",
   "\tseek $memfd",
   "\tcat <&$memfd             # output: words",
   "",
-  "New open descriptions can be opened for the file by opening its magic",
-  "symlink in /proc/self/fd (if procfs is mounted). The (mandatory!)",
+  "New open file descriptions can be opened for the file by opening the",
+  "magic symlink in /proc/self/fd (if procfs is mounted). The mandatory",
   "NAME argument will appear in the target of the link, for informative",
   "purposes. NAME otherwise has no effect. The flags argument of",
   "memfd_create(2) currently cannot be specified, so the new file will",
