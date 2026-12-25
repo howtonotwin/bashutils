@@ -1,7 +1,6 @@
 // Copyright 2026 Rasheeq Azad <rasheeqazad@howtonotwin.net>
 // SPDX-LicenseIdentifier: GPL-3.0-or-later
 #include <errno.h>
-#include <fcntl.h>
 #include <stdbit.h>
 #include <stdcountof.h>
 #include <sys/random.h>
@@ -65,9 +64,6 @@ static    bool       generate_mktemp_key(mktemp_key *slot) {
   return false;
 }
 
-static int opendirat(int relfd, char const *path) {
-  return openat(relfd, *path ? path : ".", O_PATH | O_DIRECTORY | O_CLOEXEC);
-}
 static int overlinkat(
   int srcdirfd, char const *srcnam
 , int tgtdirfd, char const *tgtnam) {
