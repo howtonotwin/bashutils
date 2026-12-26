@@ -289,7 +289,7 @@ struct builtin lnat_struct = {
   "lnat",
   lnat_builtin,
   BUILTIN_ENABLED,
-  (char* const*)lnat_doc,
+  (char *const*)lnat_doc,
   "\n\tlnat [-f] [-S srcrel] [-T tgtrel]"
   "\n\t     [--] {srcdir} {srcnam} {tgtdir} [tgtnam]",
   0

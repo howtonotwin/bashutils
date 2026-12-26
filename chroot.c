@@ -34,7 +34,7 @@ struct builtin chroot_struct = {
   "chroot",
   chroot_builtin,
   BUILTIN_ENABLED,
-  (char* const*)chroot_doc,
+  (char *const*)chroot_doc,
   "chroot [--] {newroot}",
   0
 };

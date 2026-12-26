@@ -115,7 +115,7 @@ struct builtin fsync_struct = {
   "fsync",
   fsync_builtin,
   BUILTIN_ENABLED,
-  (char* const*)fsync_doc,
+  (char *const*)fsync_doc,
   "fsync [-d|-f] [-u] [--] {fd|filepath}",
   0
 };
