@@ -68,7 +68,7 @@ struct builtin pipe_struct = {
   "pipe",
   pipe_builtin,
   BUILTIN_ENABLED,
-  (char* const*)pipe_doc,
+  (char *const*)pipe_doc,
   "pipe {no arguments}",
   0
 };

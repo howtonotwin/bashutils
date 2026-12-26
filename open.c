@@ -251,7 +251,7 @@ struct builtin open_struct = {
   "open",
   open_builtin,
   BUILTIN_ENABLED,
-  (char* const*)open_doc,
+  (char *const*)open_doc,
   "\n\topen [-u {fd}] [-r] [-w] [{-c|-t} {mode}|-D] [-e]"
   "\n\t     [-L] [-N] [-Y] [--] [filepath]",
   0

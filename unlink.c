@@ -60,7 +60,7 @@ struct builtin unlink_struct = {
   "unlink",
   unlink_builtin,
   BUILTIN_ENABLED,
-  (char* const*)unlink_doc,
+  (char *const*)unlink_doc,
   "unlink [-u {fd}] [--] {filepath}",
   0
 };

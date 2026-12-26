@@ -16,7 +16,9 @@ endef
 COMPILE.c = $(DRIVE.c) -c
 LINK.c    = $(DRIVE.c) $(LDFLAGS.deps) $(LDFLAGS)
 
-ALL_PLUGINS := scriptlocal seek fsync pipe mkmemfd open lnat unlink capset chroot
+ALL_PLUGINS := \
+  capset chdir chroot fsync lnat mkmemfd open pipe \
+  renameat scriptlocal seek unlink
 ALL_DEPS    := bash libcap
 
 .PHONY: all clean install

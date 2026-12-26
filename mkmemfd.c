@@ -69,7 +69,7 @@ struct builtin mkmemfd_struct = {
   "mkmemfd",
   mkmemfd_builtin,
   BUILTIN_ENABLED,
-  (char* const*)mkmemfd_doc,
+  (char *const*)mkmemfd_doc,
   "mkmemfd {name}",
   0
 };

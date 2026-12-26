@@ -70,7 +70,7 @@ struct builtin capset_struct = {
   "capset",
   capset_builtin,
   BUILTIN_ENABLED,
-  (char* const*)capset_doc,
+  (char *const*)capset_doc,
   "capset [clause [...]]",
   0
 };

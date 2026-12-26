@@ -122,7 +122,7 @@ struct builtin seek_struct = {
   "seek",
   seek_builtin,
   BUILTIN_ENABLED,
-  (char* const*)seek_doc,
+  (char *const*)seek_doc,
   "seek [-e] {fd} [[+|-]{offset}] [varname]",
   0
 };

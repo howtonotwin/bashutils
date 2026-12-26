@@ -65,7 +65,7 @@ struct builtin scriptlocal_struct = {
   "scriptlocal",
   scriptlocal_builtin,
   BUILTIN_ENABLED,
-  (char* const*)scriptlocal_doc,
+  (char *const*)scriptlocal_doc,
   "scriptlocal varname[=value] [varname[=value] ...]",
   0
 };
