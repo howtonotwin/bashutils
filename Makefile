@@ -17,7 +17,7 @@ COMPILE.c = $(DRIVE.c) -c
 LINK.c    = $(DRIVE.c) $(LDFLAGS.deps) $(LDFLAGS)
 
 ALL_PLUGINS := \
-  capset chroot fsync lnat mkmemfd open pipe \
+  capset chdir chroot fsync lnat mkmemfd open pipe \
   renameat scriptlocal seek unlink
 ALL_DEPS    := bash libcap
 
