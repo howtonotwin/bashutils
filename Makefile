@@ -18,7 +18,7 @@ LINK.c    = $(DRIVE.c) $(LDFLAGS.deps) $(LDFLAGS)
 
 ALL_PLUGINS := \
   capset chroot fsync lnat mkmemfd open pipe \
-  scriptlocal seek unlink
+  renameat scriptlocal seek unlink
 ALL_DEPS    := bash libcap
 
 .PHONY: all clean install
