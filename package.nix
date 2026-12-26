@@ -1,7 +1,7 @@
 { lib, stdenv, pkg-config, bash, libcap }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "bashutils";
-  version = "0.8.1";
+  version = "0.8.1-unstable-2026-12-26";
   __structuredAttrs = true;
 
   src = lib.fileset.toSource {
